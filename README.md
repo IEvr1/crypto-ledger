@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CryptoLedger
 
-## Getting Started
+Non-custodial crypto invoicing and EU tax reporting for freelancers in Greece/EU.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router) + TypeScript
+- Tailwind CSS + shadcn/ui
+- PostgreSQL + Drizzle ORM
+- Auth.js (email/password)
+- next-intl (Greek default, English toggle)
+- @react-pdf/renderer for PDF exports
+- viem for on-chain payment detection (mock pay without Alchemy key)
+
+## Quick start
+
+### 1. Install dependencies
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Start PostgreSQL
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+docker compose up -d
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. Environment
 
-## Learn More
+```bash
+cp .env.example .env.local
+```
 
-To learn more about Next.js, take a look at the following resources:
+Edit `.env.local` and set `AUTH_SECRET` to a random string (32+ chars).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 4. Database migrate & seed
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+pnpm db:push
+pnpm db:seed
+```
 
-## Deploy on Vercel
+### 5. Run dev server
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+pnpm dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000)
+
+**Demo account:** `demo@cryptoledger.gr` / `demo12345`
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `pnpm dev` | Start dev server |
+| `pnpm build` | Production build |
+| `pnpm db:push` | Push schema to DB |
+| `pnpm db:generate` | Generate migrations |
+| `pnpm db:studio` | Drizzle Studio |
+| `pnpm db:seed` | Seed demo data |
+
+## Features (Phase 1)
+
+### Tax module
+- CSV import (Binance, Coinbase, Kraken)
+- Manual transaction entry
+- FIFO cost basis calculator
+- Tax dashboard + PDF report (Greek/English)
+- Accountant CSV export
+- DAC8 disclaimer
+
+### Invoicing module
+- Create invoices with USDC wallet address
+- Public payment page `/pay/[invoiceId]`
+- QR code + copy address
+- MoonPay stub modal (card on-ramp coming soon)
+- Mock on-chain payment detection
+- Auto-sync paid invoice → income transaction
+
+## Regulatory notes
+
+- **Non-custodial only** — never holds or transfers user funds
+- Clients pay directly to freelancer wallet on-chain
+- Not tax advice, not a payment institution, not financial advice
+
+## Environment variables
+
+See [.env.example](.env.example)
+
+## Sample CSV
+
+Import test file: `public/samples/binance-sample.csv`
